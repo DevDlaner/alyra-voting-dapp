@@ -12,14 +12,14 @@ import "@openzeppelin/contracts/access/Ownable.sol";
  */
 contract Voting is Ownable {
     /// @notice ID de la proposition en tête (provisoire jusqu'à VotesTallied).
-    /// @dev Vaut 0 par défaut : GENESIS représente l'abstention. En cas
-    ///      d'égalité, l'ID le plus petit est retenu.
+    /// @dev Vaut 0 en l'absence de votes pour une proposition. GENESIS
+    ///      représente l'abstention, qui ne peut jamais gagner. En cas
+    ///      d'égalité entre propositions, le plus petit ID non nul gagne.
     uint public winningProposalID;
 
     /// @notice Nombre maximal de propositions qu'un électeur peut déposer.
     /// @dev La proposition GENESIS n'entre pas dans ce quota.
     uint8 public constant MAX_PROPOSALS_PER_VOTER = 10;
-
     /// @notice Taille maximale d'une description, exprimée en octets UTF-8.
     /// @dev Cette limite contrôle le coût de stockage des propositions.
     uint256 public constant MAX_PROPOSAL_BYTES = 256;
@@ -115,7 +115,9 @@ contract Voting is Ownable {
      * @param _id ID de la proposition à consulter (0 = GENESIS).
      * @return Description de la proposition et nombre de votes reçus.
      */
-    function getOneProposal(uint _id) external view returns (Proposal memory) {
+    function getOneProposal(
+        uint _id
+    ) external view returns (Proposal memory) {
         return proposalsArray[_id];
     }
 
@@ -174,10 +176,7 @@ contract Voting is Ownable {
         );
         uint256 descriptionLength = bytes(_desc).length;
         require(descriptionLength != 0, "Vous ne pouvez pas ne rien proposer");
-        require(
-            descriptionLength <= MAX_PROPOSAL_BYTES,
-            "Proposal description too long"
-        );
+        require(descriptionLength <= MAX_PROPOSAL_BYTES, "Proposal description too long");
 
         require(
             proposalCountByVoter[msg.sender] < MAX_PROPOSALS_PER_VOTER,
@@ -196,7 +195,9 @@ contract Voting is Ownable {
      * @dev Une seule voix par électeur pendant VotingSessionStarted.
      *      Met à jour le gagnant provisoire à chaque vote, en temps constant,
      *      afin d'éviter une boucle coûteuse lors du dépouillement.
-     *      En cas d'égalité, le plus petit ID l'emporte.
+     *      GENESIS (ID 0) comptabilise les abstentions, sans participer au
+     *      classement. En cas d'égalité entre propositions, le plus petit
+     *      ID non nul l'emporte.
      * @param _id Identifiant de la proposition choisie.
      */
     function setVote(uint _id) external onlyVoters {
@@ -211,13 +212,18 @@ contract Voting is Ownable {
         voters[msg.sender].hasVoted = true;
         proposalsArray[_id].voteCount++;
 
-        uint256 newVoteCount = proposalsArray[_id].voteCount;
-        uint256 winnerVoteCount = proposalsArray[winningProposalID].voteCount;
-        if (
-            newVoteCount > winnerVoteCount ||
-            (newVoteCount == winnerVoteCount && _id < winningProposalID)
-        ) {
-            winningProposalID = _id;
+        // Une abstention est comptabilisée, mais ne peut pas gagner.
+        // L'ID 0 est la sentinelle « aucune proposition en tête ».
+        if (_id != 0) {
+            uint256 newVoteCount = proposalsArray[_id].voteCount;
+            uint256 winnerVoteCount = proposalsArray[winningProposalID].voteCount;
+            if (
+                winningProposalID == 0 ||
+                newVoteCount > winnerVoteCount ||
+                (newVoteCount == winnerVoteCount && _id < winningProposalID)
+            ) {
+                winningProposalID = _id;
+            }
         }
 
         emit Voted(msg.sender, _id);

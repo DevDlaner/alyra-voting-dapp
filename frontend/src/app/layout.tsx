@@ -1,29 +1,19 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
-import './globals.css'
-import Header from '@/components/shared/Header'
-
-const inter = Inter({ subsets: ['latin'] })
-
-import { headers } from 'next/headers' // added
+import { headers } from 'next/headers'
 import ContextProvider from '@/context'
+import Header from '@/components/shared/Header'
+import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'AppKit Example App',
-  description: 'Powered by Reown'
+  title: 'Voting DApp | Alyra',
+  description: 'Application de vote décentralisé - exercice Alyra',
 }
 
-export default async function RootLayout({
-  children
-}: Readonly<{
-  children: React.ReactNode
-}>) {
-  const headersObj = await headers()
-  const cookies = headersObj.get('cookie')
-
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const cookies = (await headers()).get('cookie')
   return (
-    <html lang="en">
-      <body className={inter.className}>
+    <html lang="fr">
+      <body>
         <ContextProvider cookies={cookies}>
           <Header />
           {children}

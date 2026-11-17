@@ -2,6 +2,7 @@ import { cookieStorage, createStorage, getBalance, http } from '@wagmi/core'
 import { WagmiAdapter } from '@reown/appkit-adapter-wagmi'
 import { hardhat, mainnet, sepolia } from '@reown/appkit/networks'
 import { formatUnits, isAddress, type Address } from 'viem'
+import { votingAbi } from './votingAbi'
 
 // Get projectId from https://dashboard.reown.com
 export const projectId = process.env.NEXT_PUBLIC_PROJECT_ID
@@ -21,7 +22,10 @@ export const wagmiAdapter = new WagmiAdapter({
   ssr: true,
   projectId,
   networks,
-  transports: { [hardhat.id]: http('http://127.0.0.1:8545') }
+  transports: {
+    [hardhat.id]: http('http://127.0.0.1:8545'),
+    [sepolia.id]: http(process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL || undefined),
+  }
 })
 
 // AppKit 1.8.24 expects Wagmi's former `formatted` field, removed in Wagmi 3.
@@ -52,50 +56,11 @@ export function getContractAddress(chainId: number | undefined): Address | undef
   return address && isAddress(address) ? address : undefined
 }
 
-export const CONTRACT_ABI=[
-    {
-      "anonymous": false,
-      "inputs": [
-        {
-          "indexed": true,
-          "internalType": "address",
-          "name": "by",
-          "type": "address"
-        },
-        {
-          "indexed": false,
-          "internalType": "uint256",
-          "name": "number",
-          "type": "uint256"
-        }
-      ],
-      "name": "NumberChanged",
-      "type": "event"
-    },
-    {
-      "inputs": [],
-      "name": "getMyNumber",
-      "outputs": [
-        {
-          "internalType": "uint256",
-          "name": "",
-          "type": "uint256"
-        }
-      ],
-      "stateMutability": "view",
-      "type": "function"
-    },
-    {
-      "inputs": [
-        {
-          "internalType": "uint256",
-          "name": "_myNumber",
-          "type": "uint256"
-        }
-      ],
-      "name": "setMyNumber",
-      "outputs": [],
-      "stateMutability": "nonpayable",
-      "type": "function"
-    }
-  ]
+
+// Lecture publique : Sepolia dès qu'une adresse de contrat Sepolia est configurée,
+// sinon réseau local Hardhat. Ne dépend pas du wallet du visiteur.
+export const defaultVotingChainId = process.env.NEXT_PUBLIC_SEPOLIA_CONTRACT_ADDRESS
+  ? sepolia.id
+  : hardhat.id
+
+export const CONTRACT_ABI = votingAbi

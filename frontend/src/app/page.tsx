@@ -1,20 +1,6 @@
-'use client';
-import { useConnection } from "wagmi";
-
-import SimpleStorage from "@/components/shared/SimpleStorage";
-import NotConnected from "@/components/shared/NotConnected";
+import VotingDapp from '@/components/voting/VotingDapp'
 
 export default function Home() {
-
-  const { isConnected, chainId } = useConnection();
-
-  return (
-    <div className="p-5">
-      {isConnected ? (
-        <SimpleStorage key={chainId} />
-      ) : (
-        <NotConnected />
-      )}
-    </div>
-  );
+  // Affichage accessible à tous : pas de condition sur la connexion du wallet.
+  return <VotingDapp />
 }

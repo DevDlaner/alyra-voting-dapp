@@ -498,8 +498,9 @@ describe("Voting contract", function () {
       await voting.endVotingSession();
       await voting.tallyVotes();
 
-      const highestVoteCount = Math.max(...voteCounts);
-      const expectedWinner = voteCounts.indexOf(highestVoteCount);
+      // Les abstentions (ID 0) ne participent pas au classement.
+      const highestVoteCount = Math.max(...voteCounts.slice(1));
+      const expectedWinner = highestVoteCount === 0 ? 0 : voteCounts.indexOf(highestVoteCount, 1);
       expect(await voting.winningProposalID()).to.equal(expectedWinner);
     });
   });
@@ -572,6 +573,53 @@ describe("Voting contract", function () {
       await voting.endVotingSession();
       await voting.tallyVotes();
       expect(await voting.winningProposalID()).to.equal(1n);
+    });
+
+    it("Should not elect GENESIS when abstentions tie a valid proposal", async function () {
+      ({ voting, voter1, voter2 } = await setUpSmartContracts());
+      await voting.addVoter(voter1.address);
+      await voting.addVoter(voter2.address);
+      await voting.startProposalsRegistering();
+      await voting.connect(voter1).addProposal("Valid proposal");
+      await voting.endProposalsRegistering();
+      await voting.startVotingSession();
+      await voting.connect(voter1).setVote(0);
+      await voting.connect(voter2).setVote(1);
+      expect((await voting.getOneProposal(0)).voteCount).to.equal(1n);
+      expect(await voting.winningProposalID()).to.equal(1n);
+      await voting.endVotingSession();
+      await voting.tallyVotes();
+      expect(await voting.winningProposalID()).to.equal(1n);
+    });
+
+    it("Should not elect GENESIS even with more abstentions than valid votes", async function () {
+      ({ voting, voter1, voter2, voter3 } = await setUpSmartContracts());
+      for (const voter of [voter1, voter2, voter3]) await voting.addVoter(voter.address);
+      await voting.startProposalsRegistering();
+      await voting.connect(voter1).addProposal("Valid proposal");
+      await voting.endProposalsRegistering();
+      await voting.startVotingSession();
+      await voting.connect(voter1).setVote(0);
+      await voting.connect(voter2).setVote(0);
+      await voting.connect(voter3).setVote(1);
+      expect((await voting.getOneProposal(0)).voteCount).to.equal(2n);
+      expect(await voting.winningProposalID()).to.equal(1n);
+    });
+
+    it("Should keep winner ID 0 when everyone abstains (no proposal elected)", async function () {
+      ({ voting, voter1, voter2 } = await setUpSmartContracts());
+      await voting.addVoter(voter1.address);
+      await voting.addVoter(voter2.address);
+      await voting.startProposalsRegistering();
+      await voting.connect(voter1).addProposal("Valid proposal");
+      await voting.endProposalsRegistering();
+      await voting.startVotingSession();
+      await voting.connect(voter1).setVote(0);
+      await voting.connect(voter2).setVote(0);
+      await voting.endVotingSession();
+      await voting.tallyVotes();
+      expect(await voting.winningProposalID()).to.equal(0n);
+      expect((await voting.getOneProposal(0)).voteCount).to.equal(2n);
     });
 
     it("Should allow a GENESIS abstention vote", async function () {

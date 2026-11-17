@@ -16,8 +16,8 @@ if (!projectId) {
 
 // Set up metadata
 const metadata = {
-  name: 'Simple Storage',
-  description: 'Simple Storage DApp',
+  name: 'Alyra Voting DApp',
+  description: 'Vote décentralisé - projet Alyra',
   url: typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000',
   icons: ['https://avatars.githubusercontent.com/u/179229932']
 }
@@ -27,7 +27,7 @@ const appKit = createAppKit({
   adapters: [wagmiAdapter],
   projectId,
   networks,
-  defaultNetwork: hardhat,
+  defaultNetwork: process.env.NEXT_PUBLIC_SEPOLIA_CONTRACT_ADDRESS ? sepolia : hardhat,
   metadata: metadata,
   features: {
     analytics: false

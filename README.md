@@ -6,14 +6,40 @@ Le projet associe un **smart contract Solidity** à une interface **Next.js**. U
 
 > **Un contrat = un scrutin.** Les étapes sont définitives : pour organiser un nouveau vote, il faut déployer une nouvelle instance du contrat.
 
+## TODO — Vérifications et améliorations
+
+Le projet est fonctionnel en local et dispose de 60 tests Solidity validés. Les points suivants restent à examiner après le déploiement initial.
+
+### Sécurité et dépendances
+
+- [ ] Analyser les **19 vulnérabilités npm signalées** (7 modérées, 12 élevées), notamment dans les dépendances Reown, Coinbase et Zod.
+- [ ] Vérifier les mises à jour compatibles et corriger les vulnérabilités sans introduire de régressions.
+- [ ] Examiner les avertissements de build et les éventuelles dépendances inutilisées.
+- [ ] Améliorer la gestion des erreurs de transactions et la lisibilité des messages affichés.
+
+### Déploiement et connexion des wallets
+
+- [ ] Vérifier à nouveau l'**avertissement de sécurité MetaMask** concernant le domaine Vercel. Sa cause exacte n'a pas été déterminée.
+- [ ] Tester complètement la connexion MetaMask / Reown depuis la version publique hébergée sur Vercel.
+- [ ] Valider un scrutin complet sur **Sepolia**, avec plusieurs comptes et différents rôles.
+- [ ] Vérifier les changements de compte et de réseau, ainsi que la déconnexion et la reconnexion du wallet.
+
+### Interface et évolutions
+
+- [ ] Vérifier les affichages et permissions selon les rôles et les étapes du scrutin, notamment sur mobile.
+- [ ] Compléter les tests d'intégration du frontend.
+- [ ] Étudier la gestion de plusieurs scrutins, par exemple avec une factory de contrats, afin d'éviter un déploiement manuel pour chaque vote.
+
+**Note :** les restrictions de visibilité appliquées dans l'interface ne constituent pas une confidentialité des données sur la blockchain. Les votes et les transactions restent consultables on-chain.
+
 ## Démonstration et déploiement
 
-| Ressource                       | Accès                                                                                  |
-| ------------------------------- | -------------------------------------------------------------------------------------- |
-| Application en ligne (Vercel)   | **À COMPLÉTER : URL Vercel**                                                           |
-| Vidéo de démonstration (~7 min) | **https://drive.google.com/file/d/1ZYXLg3_ZBJ9v1d6uTeaVvYMBQtr8OWzM/view?usp=sharing** |
-| Réseau public                   | **Sepolia** (une fois le contrat déployé)                                              |
-| Contrat sur Sepolia             | **À COMPLÉTER : adresse du contrat**                                                   |
+| Ressource                       | Accès                                                                                                 |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Application en ligne (Vercel)   | [Ouvrir la DApp](https://alyra-voting-dapp-gamma.vercel.app)                                          |
+| Vidéo de démonstration (~7 min) | **https://drive.google.com/file/d/1ZYXLg3_ZBJ9v1d6uTeaVvYMBQtr8OWzM/view?usp=sharing**                |
+| Réseau public                   | **Sepolia** (une fois le contrat déployé)                                                             |
+| Contrat sur Sepolia             | [Voir sur Etherscan](https://sepolia.etherscan.io/address/0x0a16449Bb3006633019632085cDf3471d7B45446) |
 
 La démonstration locale utilise une blockchain Hardhat et plusieurs comptes de test pour illustrer les rôles et les étapes du scrutin.
 
